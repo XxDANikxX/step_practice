@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %} Регистрация {% endblock %}
+{% block content %}
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+            <div>
+                <label for="{{field.id_for_label}}">{{field.label}}</label>
+                {{field}}
+                {{field.errors}}
+            </div>
+        {% endfor %}
+        <button>Зарегистрироваться</button>
+    </form>
+{% endblock %}
