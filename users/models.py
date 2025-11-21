@@ -1,5 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from random import randint
+from django.utils import timezone
+from datetime import timedelta
 # Create your models here.
 
 class CustomUser(AbstractUser):
@@ -32,3 +35,45 @@ class Seller(models.Model):
     def __str__(self):
         return self.user.username
     
+class AcrivationCode(models.Model):
+    user = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='activation_codes')
+    code = models.CharField(max_length=4)
+    created_ad = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    used = models.BooleanField(default=False)
+    attemps = models.PositiveSmallIntegerField(default=0)
+
+    def random_code(cls):
+        raw_code = ''
+        for i in range(4):
+            raw_code += str(randint(0,9))
+        return raw_code
+
+    @classmethod
+
+    def create_for_user(cls, user, lifetime_minutes = 15):
+        raw_code = cls.random_code()
+        obj = cls.objects.create(
+            user = user,
+            code = raw_code,
+            expires_at = timezone.now() + timedelta(minutes=lifetime_minutes)
+        )
+        return obj, raw_code
+    
+    def is_valid(self):
+        return (not self.used) and (timezone.now()< self.expires_at)
+    
+    def check_code(self, code, max_attempts=5):
+        if self.used:
+            return False, 'Уже использован'
+        if timezone.now() > self.expires_at:
+            return False, 'Код просрочен'
+        if self.attemps > max_attempts:
+            return False, 'Слишком много неудачных попыток'
+        if self.code == code:
+            self.used = True
+            self.save() 
+            return True, None
+        self.attemps += 1 
+        self.save()
+        return False, 'Wrong'

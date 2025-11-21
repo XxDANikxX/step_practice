@@ -1,6 +1,6 @@
 from django.shortcuts import render,redirect
 from .models import *
-from .forms import SignUpForm, SignInForm, ChangeUserForm
+from .forms import SignUpForm, SignInForm, ChangeUserForm, CodeVerify
 from django.contrib.auth import authenticate, login, logout
 from django.core.exceptions import ValidationError
 from django.contrib.auth.decorators import login_required
@@ -12,7 +12,8 @@ def signup(request):
         form = SignUpForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
-            return redirect('users:signin')
+            form.commit = False
+            return redirect('users:verify_code')
     else:
         form = SignUpForm()
     return render(request, 'signup.html', {'form':form})
@@ -37,6 +38,18 @@ def signin(request):
 def signout(request):
     logout(request)
     return redirect('users:signin')
+
+
+
+def verify_code(request):
+    if request.method == 'POST':
+        form = CodeVerify(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('users:signin')
+    else:
+        return
+
 
 # @login_required
 

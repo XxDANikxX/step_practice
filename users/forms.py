@@ -67,3 +67,10 @@ class ChangeUserForm(forms.Form):
         required=True,
         label='Введите новую почту'
     )
+
+class CodeVerify(forms.Form):
+    code = forms.CharField(
+        max_length=4,
+        required=True,
+        label='Введите код подтверждения'
+    )
