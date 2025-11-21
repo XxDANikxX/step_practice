@@ -39,3 +39,31 @@ class SignUpForm(forms.ModelForm):
         super().__init__(*args,**kwargs)
         for name, field in self.fields.items():
             field.widget.attrs['class'] = 'НАЗВАНИЕ ВАШЕГО КЛАССА'
+
+class SignInForm(forms.Form):
+    username = forms.CharField(
+        max_length=150,
+        required=True,
+        label='Имя пользователя'
+    )
+    password = forms.CharField(
+        max_length=150,
+        required=True,
+        label='Пароль'
+    )
+class ChangeUserForm(forms.Form):
+    username = forms.CharField(
+        max_length=150,
+        required=True,
+        label='Введите новое имя пользователя'
+    )
+    password = forms.CharField(
+        max_length=150,
+        required=True,
+        label='Введите новый пароль'
+    )
+    email = forms.CharField(
+        max_length=150,
+        required=True,
+        label='Введите новую почту'
+    )

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %} Регистрация {% endblock %}
+{% block content %}
+    {% for product in all_products %}
+    <div>
+        <h1>{{product.title}}</h1>
+    </div>
+    {% endfor %}
+{% endblock %}
